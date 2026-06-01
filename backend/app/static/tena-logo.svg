@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TENA Hub">
+  <rect width="64" height="64" rx="12" fill="#0f2a44"/>
+  <path d="M15 16h34v8H36v25h-8V24H15z" fill="#fff"/>
+  <path d="M44 34h8v15h-8zM12 40h8v9h-8z" fill="#8fc7ff"/>
+</svg>

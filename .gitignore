@@ -1,0 +1,81 @@
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Python virtual environments
+.venv/
+.venv-win/
+.venv-wsl/
+.venv-*/
+venv/
+ENV/
+env/
+backend/.venv/
+backend/.venv-win/
+backend/.venv-wsl/
+backend/.venv-*/
+backend/venv/
+
+# Node/frontend dependencies and generated builds
+node_modules/
+frontend/node_modules/
+dist/
+build/
+frontend/dist/
+frontend/build/
+backend/app/static/dist/
+
+# Runtime data, caches, logs, and PID files
+logs/
+run/
+data/
+backend/logs/
+backend/run/
+backend/data/
+*.log
+*.pid
+
+# Databases and local state
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.sqlite-journal
+
+# Local environment/configuration
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Release/package output
+release/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# IDE, editor, and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig

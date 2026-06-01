@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TENA Hub</title>
+    <link rel="icon" href="/static/tena-logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css?v=20260601-branding" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="/static/tena-logo.svg" alt="TENA Hub" />
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Toggle sidebar">‹</button>
+        <div class="brand-copy">
+          <strong>TENA Hub</strong>
+          <span>Plant control plane</span>
+        </div>
+      </div>
+      <nav>
+        <button class="nav active" data-view="dashboard"><span class="nav-icon">D</span><span class="nav-label">Dashboard</span></button>
+        <button class="nav" data-view="artifacts"><span class="nav-icon">A</span><span class="nav-label">Artifacts</span></button>
+        <button class="nav" data-view="nodes"><span class="nav-icon">E</span><span class="nav-label">Edge Nodes</span></button>
+        <button class="nav" data-view="containers"><span class="nav-icon">C</span><span class="nav-label">Containers</span></button>
+        <button class="nav" data-view="flows"><span class="nav-icon">F</span><span class="nav-label">Flows</span></button>
+        <button class="nav" data-view="settings"><span class="nav-icon">S</span><span class="nav-label">Settings</span></button>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">Hub-owned view of nodes, workloads, artifacts, and deployment records.</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="activity-indicator" class="activity-indicator hidden">Working...</span>
+          <span id="hub-status" class="status-pill unknown">Hub API: checking</span>
+          <span id="header-clock" class="header-clock"></span>
+          <button id="refresh">Refresh</button>
+        </div>
+      </header>
+
+      <section id="message" class="message hidden"></section>
+
+      <div id="command-log-modal" class="modal hidden">
+        <div class="modal-panel">
+          <div class="panel-title">
+            <div>
+              <h2 id="command-log-title">Command Log</h2>
+              <p id="command-log-status" class="muted">Waiting</p>
+            </div>
+            <button class="secondary" id="close-command-log" type="button">Close</button>
+          </div>
+          <pre id="command-log-body" class="command-log"></pre>
+        </div>
+      </div>
+
+      <section id="dashboard" class="view active">
+        <div class="stats">
+          <button class="stat-card" data-dashboard-link="nodes"><strong class="metric-icon">E</strong><span id="stat-nodes">0</span><label>Edge nodes</label></button>
+          <button class="stat-card" data-dashboard-link="nodes"><strong class="metric-icon">O</strong><span id="stat-online-nodes">0</span><label>Online nodes</label></button>
+          <button class="stat-card" data-dashboard-link="artifacts"><strong class="metric-icon">A</strong><span id="stat-artifacts">0</span><label>Hub artifacts</label></button>
+          <button class="stat-card" data-dashboard-link="containers"><strong class="metric-icon">C</strong><span id="stat-containers">0</span><label>Containers</label></button>
+        </div>
+        <div class="panel">
+          <h2>Recent Edge Nodes</h2>
+          <div id="dashboard-nodes"></div>
+        </div>
+      </section>
+
+      <section id="nodes" class="view">
+        <div class="node-board">
+          <div id="node-cards" class="card-grid"></div>
+          <form id="node-form" class="panel hidden">
+            <div class="panel-title">
+              <h2>Register Edge Node</h2>
+              <button type="button" class="secondary" id="cancel-node-form">Cancel</button>
+            </div>
+            <div class="grid two compact">
+              <label>Node name<input name="node_name" required placeholder="Line 1 Edge" /></label>
+              <label>Edge API URL<input name="edge_api_url" required value="http://172.26.158.151:8200/api" /></label>
+              <label>Edge token<input name="edge_api_token" required value="change-me" /></label>
+              <label>IP address<input name="ip_address" placeholder="optional" /></label>
+              <label>Site<input name="site" /></label>
+              <label>Line<input name="line" /></label>
+              <label>Machine<input name="machine" /></label>
+              <label>Role<input name="role" value="nodered" /></label>
+            </div>
+            <button type="submit">Validate & Save Node</button>
+          </form>
+          <div id="node-detail" class="panel hidden"></div>
+        </div>
+      </section>
+
+      <section id="containers" class="view">
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h2>Containers</h2>
+              <p class="muted">Deploy and manage Edge runtime containers.</p>
+            </div>
+            <button id="show-container-deploy-form" type="button">Deploy Container</button>
+          </div>
+        </div>
+        <form id="container-deploy-form" class="panel hidden">
+          <div class="panel-title">
+            <div>
+              <h2>Deploy Container</h2>
+              <p class="muted">Deploy a Hub Storage image to an Edge node with host data kept outside the image.</p>
+            </div>
+            <button class="secondary" id="cancel-container-deploy-form" type="button">Cancel</button>
+          </div>
+          <div class="grid two">
+            <label>Edge node<select name="node_id" id="deploy-container-node" required></select></label>
+            <label>Hub image<select name="artifact_id" id="deploy-container-artifact" required></select></label>
+            <label>Container name<input name="container_name" required placeholder="nodered-line1" /></label>
+            <label>Container type<select name="workload_type"><option value="nodered">Node-RED</option><option value="generic-container">Generic container</option></select></label>
+            <label>Runtime<select name="runtime_type"><option value="podman">podman</option><option value="docker">docker</option></select></label>
+            <label>Restart policy<select name="restart_policy"><option value="unless-stopped">unless-stopped</option><option value="always">always</option><option value="on-failure">on-failure</option><option value="no">no</option></select></label>
+          </div>
+          <div class="form-block">
+            <div class="panel-title compact-title">
+              <h3>Ports</h3>
+              <button class="secondary inline-action" id="add-port-row" type="button">+ Add port</button>
+            </div>
+            <div id="port-rows" class="port-rows"></div>
+          </div>
+          <label>Host data path<input name="host_data_path" placeholder="blank = Edge workload folder ./data" /></label>
+          <label>Environment<textarea name="environment">TZ=Asia/Singapore</textarea></label>
+          <label class="check-row"><input name="force" type="checkbox" /> Force / replace existing container, keep data</label>
+          <button type="submit">Deploy</button>
+        </form>
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h2>Containers by Edge</h2>
+              <p class="muted">Runtime containers and Hub-managed records grouped by Edge.</p>
+            </div>
+            <label class="search-box">Search<input id="container-filter" placeholder="container, image, edge, status, port..." /></label>
+          </div>
+          <div class="filter-tabs" id="container-status-filters">
+            <button class="filter-tab active" data-container-status-filter="all" type="button">All</button>
+            <button class="filter-tab" data-container-status-filter="running" type="button">Running</button>
+            <button class="filter-tab" data-container-status-filter="stopped" type="button">Stopped</button>
+            <button class="filter-tab" data-container-status-filter="offline" type="button">Offline</button>
+            <button class="filter-tab" data-container-status-filter="managed" type="button">Hub-managed</button>
+          </div>
+          <div id="containers-by-edge" class="section-cards"></div>
+        </div>
+      </section>
+
+      <section id="flows" class="view">
+        <div id="flow-summary-cards" class="flow-summary-grid"></div>
+        <div class="flow-tabs">
+          <button class="flow-tab active" data-flow-tab="flow-library" type="button">Flow Library</button>
+          <button class="flow-tab" data-flow-tab="nodered-runtimes" type="button">Node-RED Runtimes</button>
+        </div>
+        <div id="flow-library" class="flow-tab-panel active">
+          <div id="hub-flow-library" class="flow-card-stack"></div>
+        </div>
+        <div id="nodered-runtimes" class="flow-tab-panel">
+          <div id="nodered-containers" class="flow-card-stack"></div>
+        </div>
+      </section>
+
+      <section id="artifacts" class="view">
+        <div id="artifact-summary-cards" class="flow-summary-grid"></div>
+        <div class="artifact-flow-panel">
+          <h2>Image Flow</h2>
+          <div class="artifact-flow-steps">
+            <div><strong>1</strong><span>Hub requests Artifact Server to pull/package image.</span></div>
+            <div><strong>2</strong><span>Artifact Server stores completed bundle in incoming storage.</span></div>
+            <div><strong>3</strong><span>Click Scan Incoming to detect/import available bundles from Artifact Server storage.</span></div>
+            <div><strong>4</strong><span>Import/copy selected bundle into Hub Storage.</span></div>
+            <div><strong>5</strong><span>Deploy image from Hub Storage to Edge node.</span></div>
+            <div><strong>6</strong><span>Use force only when replacing/reloading the same image.</span></div>
+          </div>
+        </div>
+        <div class="flow-tabs artifact-tabs">
+          <button class="flow-tab subtab active" data-artifact-tab="artifact-request" type="button">Request Image</button>
+          <button class="flow-tab subtab" data-artifact-tab="artifact-incoming" type="button">Incoming Bundles</button>
+          <button class="flow-tab subtab" data-artifact-tab="artifact-hub-storage" type="button">Hub Storage</button>
+          <button class="flow-tab subtab" data-artifact-tab="artifact-edge-images" type="button">Edge Images</button>
+        </div>
+        <div id="artifact-images" class="artifact-tab active">
+          <div id="artifact-request" class="artifact-tab-panel active">
+            <div class="artifact-panel">
+              <div class="artifact-section-title">
+                <div>
+                  <h2>Request Image</h2>
+                  <p class="muted">Ask Artifact Server to pull and package a container image for a selected platform.</p>
+                </div>
+              </div>
+              <form id="artifact-job-form" class="artifact-request-form">
+                <label>Image name<input name="image_name" required placeholder="node-red or nodered/node-red:latest" /></label>
+                <button type="button" id="query-platforms">Query Platforms</button>
+                <label>Platform<select name="platform" id="image-platform-select" required><option value="">Query platforms first</option></select></label>
+                <label>Job name<input name="job_name" placeholder="optional, generated if blank" /></label>
+                <label>Notes<textarea name="notes"></textarea></label>
+                <button type="submit">Request from Artifact Server</button>
+              </form>
+              <div class="artifact-section-title compact-title">
+                <h2>Recent Jobs</h2>
+              </div>
+              <div id="artifact-jobs-list" class="artifact-card-stack"></div>
+            </div>
+          </div>
+          <div id="artifact-incoming" class="artifact-tab-panel">
+            <div class="artifact-panel">
+              <div class="artifact-section-title">
+                <div>
+                  <h2>Incoming Bundles</h2>
+                  <p id="artifact-incoming-folder" class="muted"></p>
+                </div>
+                <button class="inline-action" id="scan-incoming-images" type="button">Scan Incoming</button>
+              </div>
+              <div id="artifact-server-inventory" class="artifact-card-stack"></div>
+            </div>
+          </div>
+          <div id="artifact-hub-storage" class="artifact-tab-panel">
+            <div class="artifact-panel">
+              <div class="artifact-section-title">
+                <div>
+                  <h2>Hub Storage</h2>
+                  <p class="muted">Cached images available for deployment to Edge nodes.</p>
+                </div>
+              </div>
+              <div id="artifacts-list" class="artifact-card-stack"></div>
+            </div>
+          </div>
+          <div id="artifact-edge-images" class="artifact-tab-panel">
+            <div class="artifact-panel">
+              <div class="artifact-section-title">
+                <div>
+                  <h2>Edge Images</h2>
+                  <p class="muted">Runtime images reported by each Edge node.</p>
+                </div>
+              </div>
+              <div id="edge-runtime-images" class="artifact-card-stack"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="deployments" class="view">
+        <div class="grid two">
+          <form id="container-action-form" class="panel">
+            <h2>Direct Container Action</h2>
+            <label>Node<select name="node_id" id="action-node" required></select></label>
+            <label>Container name<input name="container_name" required /></label>
+            <label>Action<select name="action"><option>start</option><option>stop</option><option>restart</option></select></label>
+            <button type="submit">Run Action</button>
+          </form>
+          <form id="deployment-form" class="panel">
+            <h2>Create Deployment Record</h2>
+            <label>Workload<select name="workload_id" id="deployment-workload" required></select></label>
+            <label>Type<input name="deployment_type" value="manual" /></label>
+            <label>Bundle JSON<textarea name="bundle">{}</textarea></label>
+            <button type="submit">Create Record</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Deployment Records</h2>
+          <div id="deployments-list"></div>
+        </div>
+      </section>
+
+      <section id="settings" class="view">
+        <div class="panel">
+          <div class="panel-title">
+            <div>
+              <h2>Current Artifact Server</h2>
+              <p id="artifact-current-url" class="muted">Not loaded</p>
+            </div>
+            <span id="artifact-current-status" class="status-pill">unknown</span>
+          </div>
+          <div id="artifact-current-details" class="empty">Connection status will appear here.</div>
+        </div>
+        <div class="panel">
+          <h2>Hub Settings</h2>
+          <form id="settings-form">
+            <label>Artifact Server API URL<input name="artifact_server_url" id="artifact-server-url" required placeholder="http://localhost:8090/api" /></label>
+            <div class="actions">
+              <button type="button" id="test-artifact-url">Test Artifact Server</button>
+              <button type="submit">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/app.js?v=20260601-simple-layout"></script>
+  </body>
+</html>
